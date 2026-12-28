@@ -1,0 +1,75 @@
+/* The duel invitations use the same paper, ink and seal as the Armory. */
+#choices{margin-top:5%}
+#choices .menuBtn{min-height:min(4.38vw,7.4vh)}
+#choices .primary{min-height:min(5.15vw,8.96vh)}
+.roomPaper{width:min(696px,94vw)}
+.roomPaper .bookhead{margin-bottom:6px}
+.duelPaper{text-align:center}
+.duelPaper .sectiontag{text-align:left;margin-bottom:22px;letter-spacing:.145em}
+.duelPaper h3{font-size:clamp(22px,2vw,28px);font-weight:500}
+.roomField,.roomHint,.roomText,.roomWaiting,.orLine,#roomError,.duelist span,.duelist strong{font:15px/1.46 var(--sans);color:#5c5142}
+.roomField{display:flex;flex-direction:column;gap:6px;min-width:0;text-align:left;font-weight:600;color:#302c24}
+.roomField input,.roomField select,.shortCode,.roomField textarea{min-width:0;width:100%;padding:10px 12px;min-height:43px;color:var(--ink);background:#fffaf0b0;border:1px solid #976c3e70;font:16px var(--sans);border-radius:1px;user-select:text;outline-offset:1px;outline-color:#965037}
+.roomField textarea{resize:vertical;min-height:78px;max-height:170px;font:14px/1.35 monospace;overflow-wrap:anywhere}
+.duelProfile{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.roomOptions,.duelPair{display:grid;grid-template-columns:1fr 42px 1fr;align-items:center;margin:22px 0 12px}
+.roomOptions section{display:grid;justify-items:center;align-content:space-between;min-width:0;padding:22px 14px 18px;border:1px solid var(--line);background:#f0dfc67d;gap:11px;height:100%}
+.roomOptions section:first-child{background:#d4e4d561}
+.roomOptions>span,.orLine{font:italic 19px var(--serif);color:#865431}
+.roomOptions .roomText{margin:0}
+.shortCode{text-transform:uppercase;text-align:center;letter-spacing:.15em;max-width:209px;font-weight:600}
+.roomHint{font-size:13px;margin:16px auto 8px;max-width:485px}
+.roomRow{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:13px 0}
+.roomText{max-width:435px;margin:13px auto}
+.duelPaper .btn,.duelPaper .cta{min-height:46px;font-size:18px}
+.duelPaper .cta{min-width:min(200px,100%);padding:11px 18px}
+.duelPaper .btn{color:var(--jade);border-color:#19645765}
+.textLink{color:var(--red);padding:8px 3px;text-decoration:underline;text-underline-offset:.27em;font:600 14px var(--sans)}
+#roomError:not(:empty){color:#862c1d;font-size:14px;margin-top:10px}
+.roomWaiting{color:var(--jade);font-weight:600;margin:24px auto}
+.roomWaiting:before,#netStatus:before{content:"";display:inline-block;vertical-align:middle;width:.5em;height:.5em;margin-right:9px;transform:rotate(45deg);background:currentColor}
+.duelCode{display:block;text-align:center;font:500 clamp(26px,5vw,48px) var(--serif);letter-spacing:.09em;color:var(--jade);user-select:all;cursor:text;border-block:1px solid var(--line);padding:15px 0;margin:21px auto;max-width:440px}
+.duelPair{grid-template-columns:1fr 86px 1fr}
+.duelPair em{color:#9d652c;font-size:26px}
+.duelist{border-block:1px solid currentColor;background:linear-gradient(#27665714,transparent);padding:18px 8px;min-width:0}
+.jadeSide{color:var(--jade)}.redSide{color:var(--red);background:linear-gradient(#b7402612,transparent)}
+.duelist .weaponIcon{width:42px;height:42px}
+.duelist small,.duelist strong,.duelist span{display:block}
+.duelist small{text-transform:uppercase;letter-spacing:.13em;font-size:11px;margin:9px 0 3px}
+.duelist h3,.barhead strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duelist p{font-size:19px;color:var(--ink);margin:12px 0 1px}
+.duelist strong{color:inherit;margin-top:12px;font-weight:600}
+#netStatus{position:absolute;top:calc(4.7% + clamp(54px,5.65vw,98px) + 5px);left:50%;transform:translateX(-50%);font:600 12px var(--sans);background:#162320b0;color:#e2ffe9;padding:4px 10px;border-radius:11px;white-space:nowrap}
+@media(max-aspect-ratio:1/1){
+ #home{top:65%}
+ #choices .menuBtn{min-height:min(11.5vw,4.75vh);font-size:min(4.35vw,2.35vh)}
+ #choices .primary{min-height:min(13vw,5.7vh)}
+}
+@media(max-width:590px){
+ .duelProfile{gap:8px}
+ .roomField{font-size:13px}
+ .roomField input,.roomField select{font-size:14px;padding:8px 5px}
+ .roomOptions{grid-template-columns:1fr;gap:5px;margin:14px 0 5px}
+ .roomOptions section{padding:12px;gap:6px}
+ .roomOptions .roomText{font-size:13px}
+ .roomOptions .shortCode{max-width:200px}
+ .duelPaper .sectiontag{font-size:11px;margin-bottom:15px}
+ .duelPair{grid-template-columns:1fr 52px 1fr}
+ .duelist h3,.duelPair em{font-size:17px}
+ .duelist p{font-size:16px}
+ .duelist span{font-size:13px}
+ #netStatus{font-size:10px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #choices .menuBtn{min-height:7.85vh;font-size:3.3vh}
+ #choices .primary{min-height:8.4vh}
+ .roomPaper{padding:16px 24px}
+ .roomPaper .bookhead{margin:0}
+ .roomPaper .sectiontag{margin-bottom:7px;font-size:11px}
+ .roomOptions{margin:10px 0;grid-template-columns:1fr 32px 1fr}
+ .roomOptions section{padding:10px;gap:5px}
+ .roomHint{margin:5px auto}
+ .roomPaper .roomText{font-size:14px}
+ .roomOptions .btn,.roomOptions .cta,.roomPaper input,.roomPaper select{min-height:36px;padding:6px 12px}
+ #netStatus{top:calc(4.7% + 49px);font-size:10px}
+}

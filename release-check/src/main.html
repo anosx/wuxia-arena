@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Wuxia Arena</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="world" hidden><img id="sky" src="@valley@" alt=""><canvas id="plum" aria-hidden="true"></canvas><canvas id="canvas"></canvas><div id="shade"></div></div>
+<div id="painting"><img alt="" src="@keyart@"></div>
+<canvas id="petals"></canvas>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0">
+<defs>
+<filter id="ink" x="-10%" y="-12%" width="120%" height="124%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".069 .32" numOctaves="3" result="noise"/>
+ <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.4" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+ <feTurbulence type="fractalNoise" baseFrequency=".039 .36" numOctaves="3" result="n"/>
+ <feDisplacementMap in="SourceGraphic" in2="n" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<symbol id="brush" viewBox="0 0 420 80">
+<g fill="currentColor" filter="url(#rough)">
+<path d="M8 14L41 8 167 6 132 3 365 5 398 10 373 13 410 16 399 22 416 29 407 34 413 36 388 42 411 47 401 52 417 56 390 60 398 64 376 68 403 70 266 72 367 75 86 73 96 76 29 70 52 67 7 65 28 61 3 57 10 50 5 46 16 39 6 32 15 30 1 25 40 20 18 18 64 14Z"/>
+<path d="M27 5L126 3 91 6ZM237 77L410 73 301 77ZM355 2L411 6 396 7ZM4 72L90 76 42 76Z"/>
+</g>
+</symbol>
+</defs></svg>
+<main id="menu">
+ <section id="home">
+  <div id="logo" aria-label="Wuxia Arena" role="img">
+   <svg viewBox="0 0 620 228" class="word" aria-hidden="true">
+    <g fill="currentColor" filter="url(#ink)" transform="translate(9 17) skewX(-9)">
+     <path d="M6 36Q20 27 50 29L61 45Q53 77 65 125Q88 90 104 52L126 50Q118 95 132 119Q163 53 183 0L201 15Q182 70 130 158L116 164Q96 147 96 102L61 168L47 163Q26 128 26 50L9 46Z"/>
+     <path d="M24 38L55 161 47 153ZM129 144L187 6 171 62Z"/>
+     <path d="M189 52L206 35 232 47Q207 91 208 121Q212 151 253 111Q270 86 272 34L296 37Q296 83 265 129Q240 162 213 157Q169 149 181 99L195 58Z"/>
+     <path d="M296 41L316 27 337 35Q369 113 420 168L401 166 414 179Q352 148 306 51Z"/>
+     <path d="M275 151L284 133Q339 87 401 17L420 24Q394 58 378 76Q319 136 277 160Z"/>
+     <path d="M416 45L444 33 461 43Q428 123 428 147L413 160 397 145Q414 87 431 50Z"/>
+     <path fill-rule="evenodd" d="M440 151L442 138 455 118 438 116 472 95Q501 59 522 18L544 27Q542 79 576 173L561 167 564 179Q537 154 525 111L479 119 452 162ZM493 98L521 93 513 66Z"/>
+     <path d="M184 72Q143 166 110 184Q148 147 184 72ZM316 73L411 179 395 170ZM265 168L334 104 305 140ZM449 119L557 88 514 103ZM162 156Q91 182 47 190L100 174Z"/>
+     <g stroke="currentColor" fill="none" stroke-width="2">
+      <path d="M24 68L42 152M108 94L133 153M197 16L126 166M235 42Q175 173 239 150M298 47L373 148M398 15L289 138M455 42L403 155M545 42L579 179M438 165L525 15"/>
+     </g>
+     <circle cx="46" cy="185" r="4"/><circle cx="23" cy="167" r="2.4"/><circle cx="289" cy="41" r="3"/>
+     <circle cx="274" cy="161" r="4"/><circle cx="165" cy="152" r="3"/><circle cx="396" cy="30" r="2"/>
+    </g>
+    <g transform="translate(560 49) rotate(5)" filter="url(#ink)" fill="#a52518">
+     <rect width="46" height="78" rx="5"/>
+     <rect x="4" y="4" width="38" height="70" rx="2" fill="none" stroke="#fae5be" stroke-width="2"/>
+     <path fill="none" stroke="#fae5be" stroke-width="3" d="M10 19H37M12 12H21M25 9Q27 34 37 33L37 28M32 11L36 15M18 20V32M11 24V33L25 30M19 25H24 M17 42L9 54M14 50V69M19 47H36M27 41V56Q27 64 18 68M18 57H37M19 50L22 54M35 50L32 54M28 57Q30 65 37 68"/>
+    </g>
+   </svg>
+   <div class="subtitle"><i></i><span>ARENA</span><i></i></div>
+  </div>
+  <nav id="choices"></nav>
+ </section>
+ <aside class="progress" id="progress"></aside>
+</main>
+<div id="hud" hidden>
+ <section class="barset" id="hero"></section>
+ <div class="medallion" id="level"></div>
+ <section class="barset right" id="rival"></section>
+ <div id="callout" role="status"></div><div id="combo"></div>
+ <div id="intro"></div><span id="netStatus" hidden></span>
+ <div id="keyguide"></div>
+ <div id="touch"><div id="pad"><i></i></div><div id="attacks"></div></div>
+</div>
+<div id="tools"></div>
+<div id="overlay" hidden></div>
+<div id="notify" role="status" hidden></div>
+<script>/*GAME*/</script>
+</body></html>
