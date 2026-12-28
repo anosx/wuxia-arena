@@ -3,7 +3,7 @@ const http = require('node:http')
 const { randomBytes } = require('node:crypto')
 const { WebSocketServer, WebSocket } = require('ws')
 const rooms = new Map()
-const kinds = new Set(['hello', 'ready', 'loaded', 'pad', 'done', 'leave', 'ping', 'pong'])
+const kinds = new Set(['hello', 'ready', 'loaded', 'pad', 'done', 'leave', 'ping', 'pong', 'rtc'])
 const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
   res.end(JSON.stringify({ service: 'wuxia-duel', version: 1, status: 'ok' }))

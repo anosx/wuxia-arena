@@ -18,6 +18,9 @@
 .roomOptions>span,.orLine{font:italic 19px var(--serif);color:#865431}
 .roomOptions .roomText{margin:0}
 .shortCode{text-transform:uppercase;text-align:center;letter-spacing:.15em;max-width:209px;font-weight:600}
+.fastPlay{display:flex;gap:10px;align-items:center;width:fit-content;margin:12px auto 0;cursor:pointer;text-align:left;color:var(--ink);font:600 14px/1.35 var(--sans)}
+.fastPlay input{accent-color:#1d735d;width:18px;height:18px;flex-shrink:0}
+.fastPlay small{display:block;color:#5c5142;font:12px/1.4 var(--sans);margin-top:2px}
 .roomHint{font-size:13px;margin:16px auto 8px;max-width:485px}
 .roomRow{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:13px 0}
 .roomText{max-width:435px;margin:13px auto}

@@ -10,6 +10,10 @@ Room codes expire after four minutes if empty. The relay limits each room to two
 
 Each function instance has its own room list. The client retries a join that lands on a different instance. If the instance split persists, a valid code can still be missed. For larger deployments use a shared room registry and message broker, or run the single-process Python server below. See [Vercel WebSockets](https://vercel.com/docs/functions/websockets).
 
+### Latency and fallback
+
+Hosted room codes use the relay by default. When both players opt in, the relay also passes the data-only WebRTC offer and answer. Direct input copies carry up to three preceding ticks so the game can recover from a dropped packet. Tick numbers discard duplicate inputs. The reliable copy continues through the relay in parallel. Direct play can expose network addresses to the other player and uses Google STUN. A lower ping is possible when that route is faster. An extended relay outage can still interrupt the match.
+
 ## Optional Python room server
 
 To serve both the game and its relay from one Python process, build the game with node build.cjs, then run these commands in the same folder with Python 3.10 or later.
@@ -40,7 +44,7 @@ Open the same edition of the game in both browsers. Choose **Online PvP**, enter
 3. Check your opponent's name and style. Both players select **Ready up**. Fight with the regular keyboard or touch controls. **C** changes only your own camera.
 4. Both players choose **Next round** after each bout. Two wins decide the match. A simultaneous knockout replays that round. Both players can agree to a rematch.
 
-Your fighter wears jade and your opponent wears red. Both start with 273 HP and 35 Qi. Ping appears below the round counter. The game waits for missing input instead of guessing. Keep the window active. Match options do not pause a live duel. On the Python server a disconnect ends the room. These private matches have no rankings, rewards or campaign consequences.
+Your fighter wears jade and your opponent wears red. Both start with 273 HP and 35 Qi. Ping appears below the round counter. The game previews local actions while waiting for input. Damage and round results use confirmed inputs. Keep the window active. Match options do not pause a live duel. On the Python server a disconnect ends the room. These private matches have no rankings, rewards or campaign consequences.
 
 ### Connection options
 

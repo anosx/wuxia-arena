@@ -344,10 +344,11 @@ function dust(t,dt){
 }
 let prev=performance.now()
 function frame(now){
+ requestAnimationFrame(frame)
  const dt=clamp((now-prev)/1000,0,.073);prev=now
  if(online&&mode==='fight'){
   if(!overlay)dust(now/1000,dt)
-  roomFrame(dt)
+  advanceRoom(performance.now(),false,dt)
  }else if(!overlay){
   dust(now/1000,dt)
   if(mode==='fight'){
@@ -367,6 +368,5 @@ function frame(now){
    stage.draw(dt,opening>0?-opening:duel.time+duel.p.down)
   }
  }
- requestAnimationFrame(frame)
 }
 home();requestAnimationFrame(frame)

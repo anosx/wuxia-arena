@@ -95,7 +95,8 @@ class StrikeTrail{
   this.last=t
   const list=this.points,a=f.action,duration=a?.ki?.18:.125
   if(r.strength>.05&&a){
-   if(this.move!==a||this.form!==r.form){list.length=0;this.move=a;this.form=r.form}
+   const move=a.startTick??a
+   if(this.move!==move||this.form!==r.form){list.length=0;this.move=move;this.form=r.form}
    if(!list.length||list[0].t!==t)list.unshift({base:r.base.clone(),tip:r.tip.clone(),t})
   }
   while(list.length&&(list.length>16||t-list.at(-1).t>duration))list.pop()

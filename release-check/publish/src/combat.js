@@ -298,6 +298,8 @@ class Duel{
   f.qi=Math.min(100,f.qi+(a.ki?0:blocked?4:12/a.hits))
   o.qi=Math.min(100,o.qi+damage*.74)
   o.hp=Math.max(0,o.hp-damage)
+  // Resolve fractional chip damage before KO detection and tick rounding.
+  if(this.pvp&&o.hp<5e-9)o.hp=0
   o.hitDir=['punch','reverse','hook','round','sweep'].includes(a.form)?-1:1
   o.hitHeight=['lowkick','sweep'].includes(a.form)?.53:['body','knee','shoulder','quake'].includes(a.form)?1.05:1.48
   o.flash=blocked?.09:.255

@@ -22,7 +22,19 @@ async function until(check, label, timeout = 6000) {
   }
 }
 
-function fighter(ip, name) {
+// A data-only signalling fixture. Actual packets still cross the real relay.
+class Negotiation {
+  iceGatheringState='complete'
+  createDataChannel(){return {readyState:'connecting', close(){}}}
+  createOffer(){return {type:'offer'}}
+  createAnswer(){return {type:'answer'}}
+  setLocalDescription({type}){
+    this.localDescription={type,sdp:'v=0\r\nm=application 9 UDP/DTLS/SCTP webrtc-datachannel\r\na=fingerprint:test\r\na=candidate:'+type+'x'.repeat(1200)}
+  }
+  setRemoteDescription(desc){this.remote=desc}
+  close(){}
+}
+function fighter(ip, name, rtc) {
   class Socket extends WebSocket {
     constructor(url) {
       assert.equal(url, 'wss://wuxia-arena.vercel.app/api/duel')
@@ -36,7 +48,7 @@ function fighter(ip, name) {
     }
   }
   // Leave the actual lobby protocol, round simulation, and network timeouts intact.
-  const make = new Function('location', 'WebSocket', 'window', 'name', game + ';' + String.raw`
+  const make = new Function('location', 'WebSocket', 'window', 'name', 'RTCPeerConnection', game + ';' + String.raw`
     let clock=0, queue=null, opening=0, ko=0, mode='', overlay='', call=0, contest, duel
     const save={camera:'steady'}, combatEvent=()=>{}, hud=()=>{}, stage={draw(){}}
     const fields={}, $=key=>fields[key]??={}
@@ -46,14 +58,15 @@ function fighter(ip, name) {
     let error
     roomPanel=(title,body)=>{if(title==='Duel ended')error=body}
     preferredGear=2; alias=name
+    $('fastPlay').checked=!!RTCPeerConnection
     return {
       get state(){return online},get error(){return error},
       get code(){return $('outCode').textContent},
       start(code){$('joinCode').value=code;return connectRoom(!code,false)},
-      ready(){roomAction('netReady')},step(){roomFrame(4/60)},leave(){shutdownRoom()}
+      ready(){roomAction('netReady')},step(){online.advancedAt=performance.now();roomFrame(4/60)},leave(){shutdownRoom()}
     }
   `)
-  return make(new URL('https://wuxia-arena.vercel.app'), Socket, {WebSocket: Socket}, name)
+  return make(new URL('https://wuxia-arena.vercel.app'), Socket, {WebSocket: Socket,RTCPeerConnection:rtc}, name, rtc)
 }
 
 async function rejected(payload, expected) {
@@ -100,7 +113,7 @@ async function run() {
   for (let round = 1; round <= 2; round++) {
     a.ready(); b.ready()
     await until(() => both('playing'), 'round ' + round)
-    let dropped = false
+    let dropped = false, skipped = 0
     for (let n=0; n<1800 && !both('result'); n++) {
       assert.ok(a.state && b.state, a.error || b.error)
       if (!dropped && a.state.game.tick >= 145) {
@@ -117,10 +130,23 @@ async function run() {
         assert.equal(a.state.serial, b.state.serial)
         assert.equal(a.state.game.tick >= 145, true)
       }
-      for(const p of [a,b]) if(p.state.phase !== 'result')p.step()
+      for(const p of [a,b]) {
+        if(p.state.phase === 'result')continue
+        if(p===b && round===2 && p.state.phase==='playing' && p.state.game.tick>245 && skipped<16){
+          if(!skipped)p.before=p.state.game.tick
+          skipped++
+          continue
+        }
+        if(p===b && skipped===16){
+          assert(p.state.game.tick>p.before,'network clock stopped without rendering')
+          skipped++
+        }
+        p.step()
+      }
       await sleep(10)
     }
     assert(dropped)
+    if(round===2)assert.equal(skipped,17)
     assert(both('result'), a.error || b.error || 'no round result')
     assert.equal(a.state.game.tick, b.state.game.tick)
     assert.equal(a.state.wins, round)
@@ -137,6 +163,23 @@ async function run() {
   c.leave()
   await until(() => !clients.size, 'cancel')
   await rejected(JSON.stringify(['join', c.code.replace('-', ''), 0]), 4004)
+  const d=fighter('127.0.0.1','Dawn',Negotiation), e=fighter('127.0.0.2','Ember',Negotiation)
+  await d.start()
+  await until(()=>d.code,'opt-in room')
+  await e.start(d.code)
+  await until(()=>d.state?.fast?.pc.remote && e.state?.fast?.pc.remote,'signalling through relay')
+  assert.equal(d.state.fast.pc.remote.type,'answer')
+  assert.equal(e.state.fast.pc.remote.type,'offer')
+  assert.equal(d.state.fast.pc.remote.sdp,e.state.fast.pc.localDescription.sdp)
+  d.state.fast.dc.onerror()
+  e.state.fast.dc.onerror()
+  d.ready();e.ready()
+  await until(()=>d.state?.phase==='playing' && e.state?.phase==='playing','relay fallback')
+  d.step();e.step()
+  await until(()=>d.state.relayTick && e.state.relayTick,'input on relay after direct failure')
+  d.leave()
+  await until(()=>!clients.size,'fallback cleanup')
+  console.log('Passed signalling fixture, direct failure fallback, and skipped render checks.')
   console.log('Passed relay health, origin, payload, room limits, two IPs without WebRTC, 2-0 match, retry on instance miss, guest drop, recovery on fresh instances, leave and cancel.')
 }
 

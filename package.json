@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node release-check/publish/build.cjs",
-    "test": "npm run build && node release-check/publish/relay.test.cjs"
+    "test": "npm run build && node release-check/publish/latency.test.cjs && node release-check/publish/relay.test.cjs"
   },
   "dependencies": {
     "ws": "^8.18.3"
