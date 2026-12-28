@@ -1,5 +1,4 @@
-// Short codes use the public PeerJS rendezvous service. Load it only after
-// choosing a code room. Direct invites use the built-in WebRTC API alone.
+// Keep this marker for server.py. Direct invites always use native WebRTC.
 const arenaRelay=false
 const roomAlphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 function newRoomCode(){
@@ -57,6 +56,7 @@ class RoomLink{
  }
  async cloud(code){
   if(arenaRelay)return this.relay(code)
+  if(hostedRooms){this.channel=new ServerRoom(this,code);return}
   const PeerClient=await peerClient()
   if(this.closed)return
   const key='wuxia1-'+code,peer=this.peer=new PeerClient(this.host?key:'wanderer-'+newRoomCode()+newRoomCode(),{secure:true,debug:0})
@@ -130,6 +130,7 @@ class RoomLink{
   this.pulse=setInterval(()=>{
    const now=performance.now()
    if(now-this.last>15000)return this.fail('Your opponent stopped responding.')
+   if(now-this.last>5400&&this.channel instanceof ServerRoom)this.channel.recover()
    this.send(['ping',Math.floor(now)])
   },1800)
  }

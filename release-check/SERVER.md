@@ -1,6 +1,18 @@
 # Wuxia Arena • Private room server
 
-This optional package contains the game and a two-player WebSocket relay. For ordinary friend codes just open the standalone HTML file. To route play through a server, extract the package and run these commands inside the extracted folder with Python 3.10 or later.
+## Vercel room codes
+
+The website serves the game and a Node WebSocket relay at the same origin. The default region is Mumbai (bom1). No secrets are required. The production build uses node build.cjs --relay. Opening a downloaded file directly keeps the original PeerJS flow. The Python server below selects its own endpoint.
+
+After deploying, open /api/duel to check that the function is present. A successful HTTP response only checks routing. To test WebSockets, open the same production URL on two devices, keep one on Wi-Fi, and turn Wi-Fi off on the other. Use the room code option with **Server relay** visible. Ready up, exchange hits, and check that both players see the same score. If /api/duel returns HTML or a 404, check the Vercel project root and build settings. If it returns JSON but a room never opens, check the function logs for WebSocket upgrade errors.
+
+Room codes expire after four minutes if empty. The relay limits each room to two players, rejects cross-origin connections, and caps message rates and sizes. The browsers hold the game state. Before the five-minute function limit, both players reconnect using a private session token and replay only missing messages. A long outage or a page reload ends the match. Server usage counts toward the project's Vercel plan.
+
+Each function instance has its own room list. The client retries a join that lands on a different instance. If the instance split persists, a valid code can still be missed. For larger deployments use a shared room registry and message broker, or run the single-process Python server below. See [Vercel WebSockets](https://vercel.com/docs/functions/websockets).
+
+## Optional Python room server
+
+To serve both the game and its relay from one Python process, build the game with node build.cjs, then run these commands in the same folder with Python 3.10 or later.
 
 ```sh
 python -m pip install -r requirements.txt
@@ -28,7 +40,7 @@ Open the same edition of the game in both browsers. Choose **Online PvP**, enter
 3. Check your opponent's name and style. Both players select **Ready up**. Fight with the regular keyboard or touch controls. **C** changes only your own camera.
 4. Both players choose **Next round** after each bout. Two wins decide the match. A simultaneous knockout replays that round. Both players can agree to a rematch.
 
-Your fighter wears jade and your opponent wears red. Both start with 273 HP and 35 Qi. Ping appears below the round counter. The game waits for missing input instead of guessing. Keep the window active. Match options do not pause a live duel. A disconnect ends the room. These private matches have no rankings, rewards or campaign consequences.
+Your fighter wears jade and your opponent wears red. Both start with 273 HP and 35 Qi. Ping appears below the round counter. The game waits for missing input instead of guessing. Keep the window active. Match options do not pause a live duel. On the Python server a disconnect ends the room. These private matches have no rankings, rewards or campaign consequences.
 
 ### Connection options
 

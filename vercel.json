@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "fluid": true,
+  "regions": ["bom1"],
+  "functions": { "api/duel.js": { "maxDuration": 300 } },
+  "installCommand": "npm install --no-audit --no-fund",
+  "buildCommand": "node release-check/publish/build.cjs --relay",
+  "outputDirectory": "release-check/publish/dist"
+}

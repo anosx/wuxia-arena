@@ -21,7 +21,7 @@ function chooseOnline(direct=false){
  const code='<div class="roomOptions"><section><h3>Create a room</h3>'+roomText('Send a private code to a friend.')+act('netHost','Create room',true)+'</section><span>or</span><section><h3>Join a room</h3><input id="joinCode" class="shortCode" autocomplete="off" autocapitalize="characters" maxlength="12" aria-label="Room code" placeholder="XXXX-XXXX" spellcheck="false">'+act('netJoin','Join room')+'</section></div>'
  const manual=roomText('Host creates an invite. The guest pastes it below and sends their reply back. The host enters that reply to connect.')+roomRow(act('netOffer','Create invite',true))+'<div class="orLine">or</div>'+inviteBox('invite','Join with an invite')+roomRow(act('netAnswer','Generate reply'))
  roomPanel(direct?'Direct invite':'Online PvP',profile+(direct?manual:code)+
-  '<div class="roomHint">'+(direct?'Only exchange these codes privately. They contain network details.':arenaRelay?'Both players must open this same server address. Only share your code privately.':'Room codes use PeerJS. Share only with a trusted friend. Both players need this version of the game.')+'</div>'+
+  '<div class="roomHint">'+(direct?'Only exchange these codes privately. They contain network details.':arenaRelay||hostedRooms?'Server relay · Play across networks. Both players should open the same game URL. Keep the code private.':'Room codes use PeerJS. Share only with a trusted friend. Both players need this version of the game.')+'</div>'+
   '<button class="textLink" data-act="'+(direct?'netMain':'netDirect')+'">'+(direct?'Use a room code':'Use a direct invite instead')+'</button>')
  $('nickname').value=alias
  $('nickname').oninput=e=>{alias=e.target.value}
@@ -71,14 +71,16 @@ function lostRoom(reason){
 }
 async function connectRoom(host,direct){
  if(online)return
- if((direct||!arenaRelay)&&!window.RTCPeerConnection)return roomProblem('WebRTC is unavailable. Use a recent browser with WebRTC enabled.')
+ const useServer=!direct&&(arenaRelay||hostedRooms)
+ if(useServer&&!window.WebSocket)return roomProblem('This browser does not support WebSockets. Please use a current browser.')
+ if(!useServer&&!window.RTCPeerConnection)return roomProblem('WebRTC is unavailable. Use a recent browser with WebRTC enabled.')
  const me={name:alias.trim()||(host?'Jade Crane':'Red Lotus'),weapon:preferredGear===10?2:preferredGear,fist:+(preferredGear===10)}
  if(!validPlayer(me))return roomProblem('Use up to 16 letters, numbers, spaces, _ or - for your name.')
  const invitation=direct&&!host?$('invite').value:''
  const id=direct?'':host?newRoomCode():cleanRoomCode($('joinCode').value)
  if(!direct&&!hasRoomCode(id))return roomProblem('Enter the 8-character code from the host.')
  if(direct&&!host){try{readInvite(invitation,'offer')}catch(e){return roomProblem(e.message)}}
- const s=online={host,direct,me,phase:'connect',serial:1,wins:0,losses:0,round:1,delay:null}
+ const s=online={host,direct,useServer,me,phase:'connect',serial:1,wins:0,losses:0,round:1,delay:null}
  s.link=new RoomLink(host,{
   error:reason=>{if(online===s)lostRoom(reason)},
   code:value=>{if(online===s)showCode(s,value)},
@@ -88,6 +90,7 @@ async function connectRoom(host,direct){
    s.link.send(['hello',duelProtocol,me])
   },
   message:msg=>{if(online===s)roomMessage(s,msg)},
+  status:retrying=>{if(online===s){s.retrying=retrying;networkLabel(s)}},
   latency:ms=>{if(online===s){s.delay=ms;networkLabel(s)}}
  })
  roomPanel('Online PvP','<div class="roomWaiting">'+(direct?'Preparing a private connection':host?'Creating room':'Finding room')+'</div>'+roomRow(act(direct?'netDirect':'netMain','Cancel')))
@@ -99,9 +102,9 @@ async function connectRoom(host,direct){
  }
 }
 function networkLabel(s){
- const text=s.delay===null?'Connected':s.delay+' ms'
+ const text=s.retrying?'Reconnecting…':s.delay===null?'Connected':s.delay+' ms'
  if($('latency'))$('latency').textContent=text
- $('netStatus').textContent=s.game?.stalled>.55&&s.phase==='playing'?'Syncing…':'PvP  ·  '+text
+ $('netStatus').textContent=s.retrying?text:s.game?.stalled>.55&&s.phase==='playing'?'Syncing…':'PvP  ·  '+text
 }
 function roomCard(person,mine,ready){
  const w=person.weapon,a=playerArt(w,person.fist)
@@ -114,7 +117,7 @@ function readyRoom(s){
  const middle=result?s.wins+' – '+s.losses:'VS'
  roomPanel(title,'<div class="duelPair">'+roomCard(s.me,true,s.ready)+'<em>'+middle+'</em>'+roomCard(s.them,false,s.otherReady)+'</div>'+
   roomText(s.ready?'Waiting for '+s.them.name+'…':result&&complete?'Both players can choose a rematch.':'First to two rounds wins. No Jade or campaign progress is at stake.')+
-  roomRow(act('netReady',s.ready?'Ready':text,true,!!s.ready),act('home','Leave room')),'Online PvP &nbsp; · &nbsp; <span id="latency">Connected</span>')
+  roomRow(act('netReady',s.ready?'Ready':text,true,!!s.ready),act('home','Leave room')),(s.useServer?'Server relay':'Online PvP')+' &nbsp; · &nbsp; <span id="latency">Connected</span>')
  networkLabel(s)
 }
 function roomAction(id){

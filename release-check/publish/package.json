@@ -1,0 +1,11 @@
+{
+  "name": "wuxia-arena",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "npm run build && node relay.test.cjs && node online.test.cjs && node modes.test.cjs && node motion.test.cjs && node test.cjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

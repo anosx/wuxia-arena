@@ -5,10 +5,10 @@ Run `node build.cjs` from the repository root, then open **dist/index.html** in 
 ## Deploy on Vercel
 
 1. Open [Vercel New Project](https://vercel.com/new) and import the GitHub repository. Grant the Vercel GitHub app access to this repository if prompted.
-2. Keep the root directory at the repository root. The included **vercel.json** builds the static game with Node and publishes **dist**. Choose **Other** if asked for a framework. No environment variables are needed.
-3. Deploy and open the production URL. Share that URL with both players so they run the same build. Each browser starts with its own save for the new address.
+2. Use the included vercel.json settings with the Other framework preset. Clear old dashboard overrides for the install command, build command and output directory. Vercel installs the ws dependency, builds the game, and serves /api/duel with Fluid compute.
+3. Open /api/duel on the live domain. The response should show service "wuxia-duel" and status "ok". Refresh the game on both devices and check for **Server relay** under **Online PvP**.
 
-The static deployment uses PeerJS room codes or direct WebRTC invitations for Online PvP. The optional Python relay described in [SERVER.md](SERVER.md) runs separately. Campaign and Survival work without a multiplayer service.
+Use **Create room** and **Join room** for Wi-Fi versus mobile data. Both players connect to the same domain over secure WebSockets. No TURN keys or router changes are required. Direct invites still use WebRTC. See [SERVER.md](SERVER.md) for testing and hosting limits. Campaign and Survival work offline.
 
 ## Play
 
@@ -49,10 +49,11 @@ Open the same edition of the game in both browsers. Choose **Online PvP**, enter
 3. Check your opponent's name and style. Both players select **Ready up**. Fight with the regular keyboard or touch controls. **C** changes only your own camera.
 4. Both players choose **Next round** after each bout. Two wins decide the match. A simultaneous knockout replays that round. Both players can agree to a rematch.
 
-Your fighter wears jade and your opponent wears red. Both start with 273 HP and 35 Qi. Ping appears below the round counter. The game waits for missing input instead of guessing. Keep the window active. Match options do not pause a live duel. A disconnect ends the room. These private matches have no rankings, rewards or campaign consequences.
+Your fighter wears jade and your opponent wears red. Both start with 273 HP and 35 Qi. Ping appears below the round counter. The game waits for missing input instead of guessing. Keep the window active. Match options do not pause a live duel. The Vercel relay tries to recover brief disconnects. Leaving, refreshing, or a prolonged outage ends the room. These private matches have no rankings, rewards or campaign consequences.
 
 ### Connection options
 
+- **Vercel room codes.** Input and lobby messages go through the game server. Both players need the same live URL. Keep the room code private and join within four minutes.
 - **Standalone file.** Creating or joining a room loads the PeerJS 1.5.5 browser client from cdnjs and contacts its public signaling service. Campaign and Survival work without any network connection. Each player needs their own copy of the file.
 - **Direct invite.** When the room service is unavailable, both choose **Use a direct invite instead**. The host selects **Create invite** and sends the entire invite. The guest pastes it, selects **Generate reply** and sends the whole reply back. The host pastes it and chooses **Connect**. These private codes expire after four minutes. Direct mode uses browser WebRTC with Google STUN and needs no third-party script. A restrictive network can block peer-to-peer connections.
 - **Optional room server.** When opened from the included Python server, room codes connect via a WebSocket relay on that server. Both players open the same server address. Use this option if direct connections fail. On a hosted address the browser creates a separate local save.
@@ -61,6 +62,6 @@ Share codes only with someone you trust. Peer-to-peer play can reveal network ad
 
 ## Development
 
-Run `node build.cjs` to rebuild. Run `node test.cjs` for combat simulations, `node modes.test.cjs` for equipment and match progression, `node online.test.cjs` for paired PvP simulations and `node motion.test.cjs` for pose, camera, finisher and audio checks. No npm dependencies are needed.
+Run `node build.cjs` to rebuild. Run `node test.cjs` for combat simulations, `node modes.test.cjs` for equipment and match progression, `node online.test.cjs` for paired PvP simulations and `node motion.test.cjs` for pose, camera, finisher and audio checks. These simulation tests need no packages. To also test the WebSocket server, install dependencies with npm install and run npm test.
 
 The geometry and props are in src/models.js. The fixed-length joint solver, foot placement, hit reactions and combat poses are in src/motion.js. The timeline in src/combat.js drives poses, contact and sound cues. The build generates the original effects with foley.cjs and instrument samples with instruments.cjs. The score in src/score.js schedules phrases on the audio clock. The Web Audio mixer in src/audio.js adds spatial panning, early reflections and ambience. The arena uses Three.js r170 (MIT, see src/license.txt), with a CPU renderer for systems without WebGL 2. The two illustrations in src are base64-encoded PNG files.
